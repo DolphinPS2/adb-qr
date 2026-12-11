@@ -31,24 +31,12 @@ if command -v makepkg >/dev/null 2>&1; then
 fi
 
 APPDIR="$DIST/adb-qr.AppDir"
-mkdir -p "$APPDIR/usr/share/adb-qr/src" "$APPDIR/usr/share/adb-qr/icons" "$APPDIR/usr/share/metainfo" "$APPDIR/usr/bin"
+mkdir -p "$APPDIR/usr/share/adb-qr/src" "$APPDIR/usr/share/adb-qr/icons" "$APPDIR/usr/bin"
 cp "$ROOT_DIR/src/main.py" "$APPDIR/usr/share/adb-qr/src/"
 cp "$ROOT_DIR/icons/adb-qr.svg" "$APPDIR/usr/share/adb-qr/icons/"
-cp "$ROOT_DIR/icons/adb-qr.svg" "$APPDIR/adb-qr.svg"
-ln -sf adb-qr.svg "$APPDIR/.DirIcon"
-cp "$ROOT_DIR/adb-qr.desktop" "$APPDIR/adb-qr.desktop"
-cat << "APPDATA" > "$APPDIR/usr/share/metainfo/adb-qr.appdata.xml"
-<?xml version="1.0" encoding="UTF-8"?>
-<component type="desktop-application">
-  <id>io.github.dolphinps2.adb-qr</id>
-  <metadata_license>MIT</metadata_license>
-  <project_license>MIT</project_license>
-  <name>ADB QR Connect</name>
-  <summary>Подключение Android по Wi-Fi через QR-код</summary>
-  <description><p>Графическая утилита для мгновенного сопряжения и подключения Android по ADB через QR-код.</p></description>
-  <launchable type="desktop-id">adb-qr.desktop</launchable>
-</component>
-APPDATA
+cp "$ROOT_DIR/store-assets/icon_512.png" "$APPDIR/adb-qr.png"
+cp "$ROOT_DIR/store-assets/icon_512.png" "$APPDIR/.DirIcon"
+sed "s|Icon=adb-qr|Icon=adb-qr|g" "$ROOT_DIR/adb-qr.desktop" > "$APPDIR/adb-qr.desktop"
 cp "$ROOT_DIR/compat/launcher.sh" "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun"
 
