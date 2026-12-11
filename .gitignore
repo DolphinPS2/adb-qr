@@ -1,0 +1,6 @@
+dist/
+__pycache__/
+*.pyc
+*.pkg.tar.zst
+packaging/aur/pkg/
+packaging/aur/src/

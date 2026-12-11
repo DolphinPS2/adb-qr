@@ -1,0 +1,106 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ main ]
+
+permissions:
+  contents: write
+
+jobs:
+  build-packages:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev file curl libfuse2
+      - name: Build 5 release formats
+        run: bash compat/build_releases.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-packages
+          path: dist/*
+
+  build-arch:
+    runs-on: ubuntu-24.04
+    container: archlinux:latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Arch package
+        run: |
+          pacman -Syu --noconfirm base-devel
+          useradd -m builder
+          chown -R builder:builder .
+          su builder -c "cd packaging/aur && PKGDEST=../../dist makepkg -f --nodeps"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arch-package
+          path: dist/*.pkg.tar.zst
+
+  build-snap:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: snapcore/action-build@v1
+        id: snap
+        with:
+          snapcraft-args: --destructive-mode
+      - run: mkdir -p dist && cp ${{ steps.snap.outputs.snap }} dist/adb-qr_1.0.0_amd64.snap
+      - uses: actions/upload-artifact@v4
+        with:
+          name: snap-package
+          path: dist/*.snap
+
+  test-matrix:
+    needs: [build-packages]
+    strategy:
+      matrix:
+        image:
+          - ubuntu:24.04
+          - debian:12
+          - fedora:41
+          - opensuse/tumbleweed
+          - archlinux:latest
+    runs-on: ubuntu-24.04
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and verify GUI launch
+        run: |
+          if command -v apt-get >/dev/null; then
+            apt-get update && apt-get install -y xvfb python3 python3-venv python3-pip adb libgl1 libxkbcommon0 libegl1
+          elif command -v dnf >/dev/null; then
+            dnf install -y xorg-x11-server-Xvfb python3 python3-pyside6 python3-qrcode python3-pillow android-tools
+          elif command -v zypper >/dev/null; then
+            zypper install -y xvfb-run python3 python3-pyside6 python3-qrcode python3-Pillow android-tools
+          elif command -v pacman >/dev/null; then
+            pacman -Syu --noconfirm xorg-server-xvfb python pyside6 python-qrcode python-pillow android-tools
+          fi
+          mkdir -p /usr/share/adb-qr/src
+          cp src/main.py /usr/share/adb-qr/src/
+          cp compat/launcher.sh /usr/bin/adb-qr && chmod +x /usr/bin/adb-qr
+          timeout 8s xvfb-run -a /usr/bin/adb-qr || [ $? -eq 124 ]
+
+  publish:
+    needs: [build-packages, build-arch, build-snap, test-matrix]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: ADB QR Connect v1.0.${{ github.run_number }}
+          body: |
+            ## Возможности
+            - Мгновенное подключение Android по Wi-Fi через QR-код (без ввода IP-адресов и 6-значных кодов).
+            - 12 тем оформления, системный трей и плавная антиблик-регулировка яркости QR-фона.
+
+            ## Установка
+            - **CachyOS / Arch Linux:** `sudo pacman -U adb-qr-*.pkg.tar.zst`
+            - **Ubuntu / Debian / Mint:** `sudo apt install ./adb-qr_*_all.deb`
+            - **Snap (Ubuntu Store):** `sudo snap install adb-qr`
+            - **Универсальный установщик:** `chmod +x adb-qr-*-linux.run && ./adb-qr-*-linux.run`
+          files: all-dist/*
