@@ -41,6 +41,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Refresh apt cache
+        run: sudo apt-get update
       - uses: snapcore/action-build@v1
         id: snap
         with:
