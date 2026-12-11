@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if command -v pacman >/dev/null 2>&1; then
     sudo pacman -S --needed --noconfirm python pyside6 qt6-svg python-qrcode python-pillow android-tools
 elif command -v apt-get >/dev/null 2>&1; then
-    sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip libglib2.0-0 libgssapi-krb5-2 libxrender1 libxtst6 libsm6 libice6 adb
+    sudo apt-get update && sudo apt-get install -y python3 python3-venv python3-pip libglib2.0-0 libgssapi-krb5-2 libxrender1 libxtst6 libsm6 libice6 adb avahi-utils
 elif command -v dnf >/dev/null 2>&1; then
     sudo dnf install -y python3 python3-pyside6 python3-qrcode python3-pillow android-tools
 elif command -v zypper >/dev/null 2>&1; then

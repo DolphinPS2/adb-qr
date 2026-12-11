@@ -5,7 +5,7 @@ pkgdesc="Подключение Android по Wi-Fi через QR-код (ADB)"
 arch=("any")
 url="https://github.com"
 license=("MIT")
-depends=("python" "pyside6" "python-qrcode" "python-pillow" "android-tools")
+depends=("python" "pyside6" "qt6-svg" "avahi" "python-qrcode" "python-pillow" "android-tools")
 
 package() {
     cd "$startdir/../.."
