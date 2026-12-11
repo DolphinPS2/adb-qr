@@ -1,6 +1,6 @@
 name: adb-qr
 base: core24
-version: "1.0.0"
+version: "1.0.3"
 summary: Подключение Android по Wi-Fi через QR-код (ADB)
 description: |
   Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
