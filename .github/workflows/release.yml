@@ -11,12 +11,12 @@ jobs:
   build-packages:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install build tools
         run: sudo apt-get update && sudo apt-get install -y dpkg-dev file curl libfuse2
       - name: Build 5 release formats
         run: bash compat/build_releases.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: linux-packages
           path: dist/*
@@ -25,14 +25,14 @@ jobs:
     runs-on: ubuntu-24.04
     container: archlinux:latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Build Arch package
         run: |
           pacman -Syu --noconfirm base-devel
           useradd -m builder
           chown -R builder:builder .
           su builder -c "cd packaging/aur && PKGDEST=../../dist makepkg -f --nodeps"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: arch-package
           path: dist/*.pkg.tar.zst
@@ -40,7 +40,7 @@ jobs:
   build-snap:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Refresh apt cache
         run: sudo apt-get update
       - uses: snapcore/action-build@v1
@@ -48,7 +48,7 @@ jobs:
         with:
           snapcraft-args: --destructive-mode
       - run: mkdir -p dist && cp ${{ steps.snap.outputs.snap }} dist/adb-qr_1.0.0_amd64.snap
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: snap-package
           path: dist/*.snap
@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-24.04
     container: ${{ matrix.image }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Install and verify GUI launch
         run: |
           if command -v apt-get >/dev/null; then
@@ -88,7 +88,7 @@ jobs:
     needs: [build-packages, build-arch, build-snap, test-matrix]
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           path: all-dist
           merge-multiple: true
