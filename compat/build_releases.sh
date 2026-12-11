@@ -36,7 +36,7 @@ cp "$ROOT_DIR/src/main.py" "$APPDIR/usr/share/adb-qr/src/"
 cp "$ROOT_DIR/icons/adb-qr.svg" "$APPDIR/usr/share/adb-qr/icons/"
 cp "$ROOT_DIR/store-assets/icon_512.png" "$APPDIR/adb-qr.png"
 cp "$ROOT_DIR/store-assets/icon_512.png" "$APPDIR/.DirIcon"
-sed "s|Icon=adb-qr|Icon=adb-qr|g" "$ROOT_DIR/adb-qr.desktop" > "$APPDIR/adb-qr.desktop"
+cp "$ROOT_DIR/adb-qr.desktop" "$APPDIR/adb-qr.desktop"
 cp "$ROOT_DIR/compat/launcher.sh" "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun"
 
