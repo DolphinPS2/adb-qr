@@ -1,6 +1,6 @@
 name: adb-qr
 base: core24
-version: "1.0.0"
+version: "1.0.1"
 summary: Подключение Android по Wi-Fi через QR-код (ADB)
 description: |
   Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
@@ -11,31 +11,38 @@ confinement: strict
 
 apps:
   adb-qr:
-    command: bin/python3 $SNAP/share/adb-qr/src/main.py
+    command: venv/bin/python3 $SNAP/share/adb-qr/src/main.py
     plugs:
       - home
       - network
       - network-bind
+      - avahi-observe
+      - raw-usb
       - x11
       - wayland
       - desktop
       - desktop-legacy
       - unity7
     environment:
-      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
-      QT_PLUGIN_PATH: $SNAP/lib/python3.12/site-packages/PySide6/Qt/plugins
-      PATH: $SNAP/usr/bin:$SNAP/bin:$PATH
+      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib/x86_64-linux-gnu/android:$SNAP/lib/x86_64-linux-gnu
+      QT_PLUGIN_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/plugins
+      FONTCONFIG_PATH: $SNAP/etc/fonts
+      XDG_CACHE_HOME: $SNAP_USER_COMMON
+      ADB_MDNS_OPENSCREEN: "1"
+      PATH: $SNAP/usr/lib/android-sdk/platform-tools:$SNAP/usr/bin:$SNAP/bin:$PATH
 
 parts:
   adb-qr:
-    plugin: python
+    plugin: nil
     source: .
     build-packages:
       - python3-venv
       - python3-dev
-    python-packages: [PySide6, qrcode, pillow]
     stage-packages:
       - adb
+      - fontconfig
+      - fonts-dejavu-core
+      - fonts-liberation
       - libxkbcommon0
       - libxkbcommon-x11-0
       - libgl1
@@ -52,7 +59,8 @@ parts:
       - libxcb-xinerama0
       - libxcb-xkb1
     override-build: |
-      craftctl default
+      python3 -m venv $CRAFT_PART_INSTALL/venv
+      $CRAFT_PART_INSTALL/venv/bin/pip install --no-cache-dir PySide6 qrcode pillow
       mkdir -p $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
       cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
       cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/
