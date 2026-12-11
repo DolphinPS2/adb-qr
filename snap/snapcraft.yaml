@@ -30,6 +30,9 @@ parts:
   adb-qr:
     plugin: python
     source: .
+    build-packages:
+      - python3-venv
+      - python3-dev
     python-packages: [PySide6, qrcode, pillow]
     stage-packages:
       - adb

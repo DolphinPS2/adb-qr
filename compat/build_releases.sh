@@ -35,6 +35,7 @@ mkdir -p "$APPDIR/usr/share/adb-qr/src" "$APPDIR/usr/share/adb-qr/icons" "$APPDI
 cp "$ROOT_DIR/src/main.py" "$APPDIR/usr/share/adb-qr/src/"
 cp "$ROOT_DIR/icons/adb-qr.svg" "$APPDIR/usr/share/adb-qr/icons/"
 cp "$ROOT_DIR/icons/adb-qr.svg" "$APPDIR/adb-qr.svg"
+cp "$ROOT_DIR/icons/adb-qr.svg" "$APPDIR/.DirIcon"
 cp "$ROOT_DIR/adb-qr.desktop" "$APPDIR/adb-qr.desktop"
 cp "$ROOT_DIR/compat/launcher.sh" "$APPDIR/AppRun"
 chmod +x "$APPDIR/AppRun"
