@@ -9,10 +9,6 @@ icon: snap/gui/adb-qr.svg
 grade: stable
 confinement: strict
 
-layout:
-  /usr/lib/x86_64-linux-gnu/android:
-    symlink: $SNAP/usr/lib/x86_64-linux-gnu/android
-
 apps:
   adb-qr:
     command: venv/bin/python3 $SNAP/share/adb-qr/src/main.py
@@ -28,12 +24,12 @@ apps:
       - desktop-legacy
       - unity7
     environment:
-      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/usr/lib/x86_64-linux-gnu/android:$SNAP/lib/x86_64-linux-gnu
+      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
       QT_PLUGIN_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/plugins
       FONTCONFIG_PATH: $SNAP/etc/fonts
       XDG_CACHE_HOME: $SNAP_USER_COMMON
       ADB_MDNS_OPENSCREEN: "1"
-      PATH: $SNAP/usr/lib/android-sdk/platform-tools:$SNAP/usr/bin:$SNAP/bin:$PATH
+      PATH: $SNAP/bin:$SNAP/usr/bin:$PATH
 
 parts:
   adb-qr:
@@ -42,13 +38,8 @@ parts:
     build-packages:
       - python3-venv
       - python3-dev
-    stage-packages:
       - adb
-      - android-libbase
-      - android-libboringssl
-      - android-libcutils
-      - android-libcrypto-utils
-      - android-liblog
+    stage-packages:
       - fontconfig
       - fonts-dejavu-core
       - fonts-liberation
@@ -70,6 +61,9 @@ parts:
     override-build: |
       python3 -m venv $CRAFT_PART_INSTALL/venv
       $CRAFT_PART_INSTALL/venv/bin/pip install --no-cache-dir PySide6 qrcode pillow
-      mkdir -p $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
+      mkdir -p $CRAFT_PART_INSTALL/bin $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
+      cp -L /usr/bin/adb $CRAFT_PART_INSTALL/bin/adb
+      chmod +x $CRAFT_PART_INSTALL/bin/adb
+      ldd /usr/bin/adb | awk "/=> \// {print \$3}" | xargs -r -I{} cp -L "{}" $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu/
       cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
       cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/
