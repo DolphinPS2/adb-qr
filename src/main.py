@@ -262,7 +262,7 @@ class MainWindow(QMainWindow):
             self.tray.setIcon(ic)
         self.sub_lbl.setText(s["sub"])
         self.sub_lbl.setStyleSheet(f"color:{accent2};font-size:11px;font-weight:bold;letter-spacing:1px;")
-        self.skin_btn.setText(f"СКИН: {s["name"]}")
+        self.skin_btn.setText(f"СКИН: {s['name']}")
         self.title_lbl.setStyleSheet(f"color:{accent};font-size:19px;font-weight:bold;")
         self.hint_lbl.setStyleSheet(f"color:{sub_col};font-size:12px;")
         self.bright_lbl.setStyleSheet(f"color:{sub_col};font-size:12px;font-weight:bold;")
