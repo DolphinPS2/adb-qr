@@ -38,7 +38,6 @@ parts:
     build-packages:
       - python3-venv
       - python3-dev
-      - adb
     stage-packages:
       - fontconfig
       - fonts-dejavu-core
@@ -64,6 +63,6 @@ parts:
       mkdir -p $CRAFT_PART_INSTALL/bin $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
       cp -L /usr/bin/adb $CRAFT_PART_INSTALL/bin/adb
       chmod +x $CRAFT_PART_INSTALL/bin/adb
-      ldd /usr/bin/adb | awk "/=> \// {print \$3}" | xargs -r -I{} cp -L "{}" $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu/
+      ldd /usr/bin/adb | awk "/=> \// {print \$3}" | grep -vE "/(libc|libm|libdl|libpthread|librt|libresolv|ld-linux)" | xargs -r -I{} cp -L "{}" $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu/
       cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
       cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/
