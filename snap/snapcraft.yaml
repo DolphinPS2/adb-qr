@@ -44,7 +44,6 @@ parts:
       - python3-dev
     stage-packages:
       - adb
-      - android-libadb
       - android-libbase
       - android-libboringssl
       - android-libcutils
