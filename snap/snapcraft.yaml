@@ -41,6 +41,7 @@ parts:
       - python3-dev
     stage-packages:
       - adb
+      - avahi-utils
       - android-libbase
       - fontconfig
       - fonts-dejavu-core

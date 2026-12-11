@@ -3,6 +3,7 @@ import os, sys, fcntl, random, secrets, subprocess, threading, time
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal, QObject, QByteArray
 from PySide6.QtGui import QImage, QPixmap, QIcon
+from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame, QSlider, QSystemTrayIcon, QMenu
@@ -77,45 +78,48 @@ class AdbWorker(QObject):
     def stop(self):
         self.running = False
 
+    def _avahi_scan(self, srv_type: str):
+        out = subprocess.check_output(
+            ["avahi-browse", "-r", "-p", "-t", srv_type],
+            stderr=subprocess.DEVNULL, text=True, timeout=4
+        )
+        found = []
+        for line in out.splitlines():
+            if line.startswith("="):
+                parts = line.split(";")
+                if len(parts) >= 10:
+                    proto, srv_name, ip, port = parts[2], parts[3], parts[7], parts[8]
+                    if proto == "IPv4" and ip and port.isdigit():
+                        found.append((srv_name, f"{ip}:{port}"))
+        return found
+
     def loop(self):
         subprocess.run(["adb", "start-server"], capture_output=True)
         while self.running:
             try:
-                out = subprocess.check_output(["adb", "mdns", "services"], stderr=subprocess.DEVNULL, text=True, timeout=3)
-                for line in out.splitlines():
-                    parts = line.split()
-                    if len(parts) >= 3 and "_adb-tls-pairing._tcp" in line:
-                        srv_found, ep = parts[0], parts[-1]
-                        if ep not in self.paired and (self.service_name in srv_found or srv_found.startswith("studio-")):
-                            self.status_changed.emit(f"Найдено устройство {ep}, сопрягаем...", "#38BDF8")
-                            res = subprocess.run(["adb", "pair", ep, self.password], capture_output=True, text=True, timeout=6)
-                            if res.returncode == 0:
-                                self.paired.add(ep)
-                                self.status_changed.emit(f"Успешно сопряжено: {ep}", "#10B981")
-                            else:
-                                err = (res.stderr or res.stdout).strip()
-                                self.status_changed.emit(f"Ошибка pair: {err}", "#EF4444")
+                for srv_name, ep in self._avahi_scan("_adb-tls-pairing._tcp"):
+                    if ep not in self.paired and (self.service_name in srv_name or srv_name.startswith("studio-")):
+                        self.status_changed.emit(f"Найдено {ep}, сопрягаем...", "#38BDF8")
+                        res = subprocess.run(["adb", "pair", ep, self.password], capture_output=True, text=True, timeout=10)
+                        if res.returncode == 0:
+                            self.paired.add(ep)
+                            self.status_changed.emit(f"Сопряжено: {ep}", "#10B981")
+                        else:
+                            err = (res.stderr or res.stdout).strip()
+                            self.status_changed.emit(f"Ошибка pair: {err}", "#EF4444")
+
                 devs = subprocess.check_output(["adb", "devices"], stderr=subprocess.DEVNULL, text=True, timeout=3)
                 if not any(l.strip() and l.split()[-1] == "device" for l in devs.splitlines()[1:]):
-                    for line in out.splitlines():
-                        parts = line.split()
-                        if len(parts) >= 3 and "_adb-tls-connect._tcp" in line and self.paired:
-                            subprocess.run(["adb", "connect", parts[-1]], capture_output=True, text=True, timeout=4)
-                            break
+                    for _, ep in self._avahi_scan("_adb-tls-connect._tcp"):
+                        subprocess.run(["adb", "connect", ep], capture_output=True, text=True, timeout=4)
                     devs = subprocess.check_output(["adb", "devices"], stderr=subprocess.DEVNULL, text=True, timeout=3)
+
                 connected = [l.split()[0] for l in devs.splitlines()[1:] if l.strip() and l.split()[-1] == "device"]
-                ip_devs = [d for d in connected if d[0].isdigit()]
-                mdns_devs = [d for d in connected if "._adb-tls-connect._tcp" in d]
-                if ip_devs and mdns_devs:
-                    for m in mdns_devs:
-                        subprocess.run(["adb", "disconnect", m], capture_output=True)
-                    connected = ip_devs
                 self.devices_updated.emit(connected)
-            except FileNotFoundError:
-                self.status_changed.emit("Ошибка: установите android-tools (adb)", "#EF4444")
             except Exception as e:
                 self.status_changed.emit(f"Сбой опроса: {e}", "#EF4444")
             time.sleep(1.0)
+
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -363,6 +367,8 @@ if __name__ == "__main__":
         sys.exit(0)
 
     app = QApplication(sys.argv)
+    app.setApplicationName("adb-qr")
+    app.setDesktopFileName("adb-qr")
     app.setQuitOnLastWindowClosed(False)
     win = MainWindow()
 
