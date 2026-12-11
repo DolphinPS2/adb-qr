@@ -2,7 +2,7 @@
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DIST="$ROOT_DIR/dist"
-VER="1.0.0"
+VER="1.0.3"
 rm -rf "$DIST" && mkdir -p "$DIST"
 
 DEB_DIR="$DIST/deb_build"
@@ -15,7 +15,7 @@ cp "$ROOT_DIR/compat/launcher.sh" "$DEB_DIR/usr/bin/adb-qr"
 cp "$ROOT_DIR/adb-qr.desktop" "$DEB_DIR/usr/share/applications/"
 cat << "DEBCTL" > "$DEB_DIR/DEBIAN/control"
 Package: adb-qr
-Version: 1.0.0
+Version: 1.0.3
 Section: utils
 Priority: optional
 Architecture: all

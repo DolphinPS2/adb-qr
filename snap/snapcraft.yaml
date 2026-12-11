@@ -1,68 +1,72 @@
 name: adb-qr
 base: core24
-version: "1.0.2"
+version: "1.0.3"
 summary: Подключение Android по Wi-Fi через QR-код (ADB)
 description: |
-  Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
-  Поддерживает 12 тем оформления, регулировку яркости против бликов, масштабирование и работу в системном трее.
+Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
+Поддерживает 12 тем оформления, регулировку яркости против бликов, масштабирование и работу в системном трее.
 icon: snap/gui/adb-qr.svg
 grade: stable
 confinement: strict
 
 apps:
-  adb-qr:
-    command: venv/bin/python3 $SNAP/share/adb-qr/src/main.py
-    plugs:
-      - home
-      - network
-      - network-bind
-      - avahi-observe
-      - raw-usb
-      - x11
-      - wayland
-      - desktop
-      - desktop-legacy
-      - unity7
-    environment:
-      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
-      QT_PLUGIN_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/plugins
-      FONTCONFIG_PATH: $SNAP/etc/fonts
-      XDG_CACHE_HOME: $SNAP_USER_COMMON
-      ADB_MDNS_OPENSCREEN: "1"
-      PATH: $SNAP/bin:$SNAP/usr/bin:$PATH
+adb-qr:
+command: venv/bin/python3 $SNAP/share/adb-qr/src/main.py
+plugs:
+- home
+- network
+- network-bind
+- avahi-observe
+- raw-usb
+- x11
+- wayland
+- desktop
+- desktop-legacy
+- unity7
+environment:
+LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu/android:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
+QT_PLUGIN_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/plugins
+FONTCONFIG_PATH: $SNAP/etc/fonts
+XDG_CACHE_HOME: $SNAP_USER_COMMON
+ADB_MDNS_OPENSCREEN: "1"
+PATH: $SNAP/bin:$SNAP/usr/bin:$PATH
 
 parts:
-  adb-qr:
-    plugin: nil
-    source: .
-    build-packages:
-      - python3-venv
-      - python3-dev
-    stage-packages:
-      - fontconfig
-      - fonts-dejavu-core
-      - fonts-liberation
-      - libxkbcommon0
-      - libxkbcommon-x11-0
-      - libgl1
-      - libegl1
-      - libdbus-1-3
-      - libfontconfig1
-      - libxcb-cursor0
-      - libxcb-icccm4
-      - libxcb-image0
-      - libxcb-keysyms1
-      - libxcb-randr0
-      - libxcb-render-util0
-      - libxcb-shape0
-      - libxcb-xinerama0
-      - libxcb-xkb1
-    override-build: |
-      python3 -m venv $CRAFT_PART_INSTALL/venv
-      $CRAFT_PART_INSTALL/venv/bin/pip install --no-cache-dir PySide6 qrcode pillow
-      mkdir -p $CRAFT_PART_INSTALL/bin $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
-      cp -L /usr/bin/adb $CRAFT_PART_INSTALL/bin/adb
-      chmod +x $CRAFT_PART_INSTALL/bin/adb
-      ldd /usr/bin/adb | awk "/=> \// {print \$3}" | grep -vE "/(libc|libm|libdl|libpthread|librt|libresolv|ld-linux)" | xargs -r -I{} cp -L "{}" $CRAFT_PART_INSTALL/usr/lib/x86_64-linux-gnu/
-      cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
-      cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/
+adb-qr:
+plugin: nil
+source: .
+build-packages:
+- python3-venv
+- python3-dev
+stage-packages:
+- adb
+- fontconfig
+- fonts-dejavu-core
+- fonts-liberation
+- libxkbcommon0
+- libxkbcommon-x11-0
+- libgl1
+- libegl1
+- libdbus-1-3
+- libfontconfig1
+- libxcb-cursor0
+- libxcb-icccm4
+- libxcb-image0
+- libxcb-keysyms1
+- libxcb-randr0
+- libxcb-render-util0
+- libxcb-shape0
+- libxcb-xinerama0
+- libxcb-xkb1
+- libglib2.0-0
+- libgssapi-krb5-2
+- libxrender1
+- libxtst6
+- libsm6
+- libice6
+override-build: |
+python3 -m venv $CRAFT_PART_INSTALL/venv
+$CRAFT_PART_INSTALL/venv/bin/pip install --no-cache-dir PySide6 qrcode pillow
+mkdir -p $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
+cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
+cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/
