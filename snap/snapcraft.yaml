@@ -1,11 +1,11 @@
 name: adb-qr
 base: core24
-version: "1.0.3"
+version: "1.0.4"
 summary: Подключение Android по Wi-Fi через QR-код (ADB)
 description: |
   Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
   Поддерживает 12 тем оформления, регулировку яркости против бликов, масштабирование и работу в системном трее.
-icon: snap/gui/adb-qr.svg
+icon: snap/gui/adb-qr.png
 grade: stable
 confinement: strict
 
@@ -24,13 +24,14 @@ apps:
       - desktop-legacy
       - unity7
     environment:
-      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu/android:$SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
+      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
       QT_PLUGIN_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/plugins
       QT_QPA_PLATFORM_PLUGIN_PATH: $SNAP/venv/lib/python3.12/site-packages/PySide6/Qt/plugins/platforms
       FONTCONFIG_PATH: $SNAP/etc/fonts
       XDG_CACHE_HOME: $SNAP_USER_COMMON
+      HOME: $SNAP_USER_DATA
       ADB_MDNS_OPENSCREEN: "1"
-      PATH: $SNAP/bin:$SNAP/usr/bin:$PATH
+      PATH: $SNAP/platform-tools:$SNAP/bin:$SNAP/usr/bin:$PATH
 
 parts:
   adb-qr:
@@ -39,10 +40,10 @@ parts:
     build-packages:
       - python3-venv
       - python3-dev
+      - curl
+      - unzip
     stage-packages:
-      - adb
       - avahi-utils
-      - android-libbase
       - fontconfig
       - fonts-dejavu-core
       - fonts-liberation
@@ -70,6 +71,9 @@ parts:
     override-build: |
       python3 -m venv $CRAFT_PART_INSTALL/venv
       $CRAFT_PART_INSTALL/venv/bin/pip install --no-cache-dir PySide6 qrcode pillow
+      curl -fL "https://dl.google.com/android/repository/platform-tools-latest-linux.zip" -o /tmp/pt.zip
+      unzip -q /tmp/pt.zip -d $CRAFT_PART_INSTALL/
+      rm -f /tmp/pt.zip
       mkdir -p $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
       cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
       cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/

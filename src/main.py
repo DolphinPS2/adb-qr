@@ -35,36 +35,25 @@ SKINS = [
     {"name": "НОЧЬ", "sub": "НОЧНОЙ OLED КИНОТЕАТР", "c": ["#000000","#000000","#080A0E","#000000","#2E3748","#E0E6ED","#788596","#00E676","#0A0C10","#050608","#1E2430","#10141C","#222A38","#90CAF9","#181E29","#10141C","#2F3A4D","#ECEFF1","#121822","#2C3E50","#1D2736","#121822","#82B1FF","#B71C1C","#7F0000","#E57373","#2E3748","#FFFFFF"]}
 ]
 
-def make_skin_icon(c: list) -> QIcon:
-    bg1, bg2, acc1, acc2, ok_col = c[1], c[0], c[4], c[5], c[7]
-    ns = "http://" + "www.w3.org/2000/svg"
-    svg = (
-        f"<svg xmlns=\"{ns}\" viewBox=\"0 0 256 256\">"
-        f"<defs><linearGradient id=\"g\" x1=\"0%\" y1=\"0%\" x2=\"100%\" y2=\"100%\">"
-        f"<stop offset=\"0%\" stop-color=\"{acc1}\"/><stop offset=\"50%\" stop-color=\"{acc2}\"/><stop offset=\"100%\" stop-color=\"{ok_col}\"/>"
-        f"</linearGradient></defs>"
-        f"<rect x=\"14\" y=\"14\" width=\"228\" height=\"228\" rx=\"54\" fill=\"{bg2}\" stroke=\"url(#g)\" stroke-width=\"6\"/>"
-        f"<rect x=\"28\" y=\"28\" width=\"200\" height=\"200\" rx=\"42\" fill=\"{bg1}\" stroke=\"{acc1}\" stroke-opacity=\"0.25\" stroke-width=\"2\"/>"
-        f"<g fill=\"none\" stroke=\"url(#g)\" stroke-width=\"10\" stroke-linecap=\"round\">"
-        f"<path d=\"M 64 98 L 64 74 Q 64 64 74 64 L 98 64\"/>"
-        f"<path d=\"M 158 64 L 182 64 Q 192 64 192 74 L 192 98\"/>"
-        f"<path d=\"M 64 158 L 64 182 Q 64 192 74 192 L 98 192\"/>"
-        f"<path d=\"M 158 192 L 182 192 Q 192 192 192 182 L 192 158\"/>"
-        f"</g>"
-        f"<rect x=\"86\" y=\"86\" width=\"34\" height=\"34\" rx=\"8\" fill=\"{acc1}\" fill-opacity=\"0.25\" stroke=\"{acc1}\" stroke-width=\"4\"/>"
-        f"<rect x=\"97\" y=\"97\" width=\"12\" height=\"12\" rx=\"3\" fill=\"{acc1}\"/>"
-        f"<rect x=\"136\" y=\"86\" width=\"34\" height=\"34\" rx=\"8\" fill=\"{ok_col}\" fill-opacity=\"0.25\" stroke=\"{ok_col}\" stroke-width=\"4\"/>"
-        f"<rect x=\"147\" y=\"97\" width=\"12\" height=\"12\" rx=\"3\" fill=\"{ok_col}\"/>"
-        f"<rect x=\"86\" y=\"136\" width=\"34\" height=\"34\" rx=\"8\" fill=\"{acc2}\" fill-opacity=\"0.25\" stroke=\"{acc2}\" stroke-width=\"4\"/>"
-        f"<rect x=\"97\" y=\"147\" width=\"12\" height=\"12\" rx=\"3\" fill=\"{acc2}\"/>"
-        f"<path d=\"M 138 152 A 22 22 0 0 1 160 130\" fill=\"none\" stroke=\"{acc1}\" stroke-width=\"5\" stroke-linecap=\"round\"/>"
-        f"<path d=\"M 149 162 A 14 14 0 0 1 163 148\" fill=\"none\" stroke=\"{ok_col}\" stroke-width=\"5\" stroke-linecap=\"round\"/>"
-        f"<circle cx=\"164\" cy=\"164\" r=\"5\" fill=\"{acc2}\"/>"
-        f"<rect x=\"46\" y=\"125\" width=\"164\" height=\"6\" rx=\"3\" fill=\"url(#g)\"/>"
-        f"</svg>"
-    )
-    pix = QPixmap()
-    pix.loadFromData(QByteArray(svg.encode("utf-8")), "SVG")
+def make_skin_icon(c) -> QIcon:
+    from PySide6.QtGui import QPainter, QColor, QPen, QBrush
+    from PySide6.QtCore import QRectF
+    bg = c[1] if isinstance(c, (list, tuple)) and len(c) > 1 else "#0F172A"
+    accent = c[2] if isinstance(c, (list, tuple)) and len(c) > 2 else "#38BDF8"
+    pix = QPixmap(128, 128)
+    pix.fill(Qt.transparent)
+    pt = QPainter(pix)
+    pt.setRenderHint(QPainter.Antialiasing)
+    pt.setBrush(QBrush(QColor(bg)))
+    pt.setPen(QPen(QColor(accent), 6))
+    pt.drawRoundedRect(QRectF(6, 6, 116, 116), 24, 24)
+    pt.setBrush(QBrush(QColor(accent)))
+    pt.setPen(Qt.NoPen)
+    for x, y in [(26, 26), (74, 26), (26, 74)]:
+        pt.drawRoundedRect(QRectF(x, y, 28, 28), 6, 6)
+    pt.drawRoundedRect(QRectF(76, 76, 12, 12), 3, 3)
+    pt.drawRoundedRect(QRectF(92, 92, 12, 12), 3, 3)
+    pt.end()
     return QIcon(pix)
 
 class AdbWorker(QObject):
@@ -81,26 +70,40 @@ class AdbWorker(QObject):
     def stop(self):
         self.running = False
 
-    def _avahi_scan(self, srv_type: str):
-        out = subprocess.check_output(
-            ["avahi-browse", "-r", "-p", "-t", srv_type],
-            stderr=subprocess.DEVNULL, text=True, timeout=4
-        )
+    def _scan_services(self, srv_type: str):
         found = []
-        for line in out.splitlines():
-            if line.startswith("="):
-                parts = line.split(";")
-                if len(parts) >= 10:
-                    proto, srv_name, ip, port = parts[2], parts[3], parts[7], parts[8]
-                    if proto == "IPv4" and ip and port.isdigit():
-                        found.append((srv_name, f"{ip}:{port}"))
+        try:
+            out = subprocess.check_output(
+                ["avahi-browse", "-r", "-p", "-t", srv_type],
+                stderr=subprocess.DEVNULL, text=True, timeout=3
+            )
+            for line in out.splitlines():
+                if line.startswith("="):
+                    parts = line.split(";")
+                    if len(parts) >= 10:
+                        proto, srv_name, ip, port = parts[2], parts[3], parts[7], parts[8]
+                        if proto == "IPv4" and ip and port.isdigit():
+                            found.append((srv_name, f"{ip}:{port}"))
+            if found:
+                return found
+        except Exception:
+            pass
+        try:
+            out = subprocess.check_output(["adb", "mdns", "services"], stderr=subprocess.DEVNULL, text=True, timeout=3)
+            for line in out.splitlines():
+                if srv_type in line:
+                    parts = line.split()
+                    if len(parts) >= 3:
+                        found.append((parts[0], parts[-1]))
+        except Exception:
+            pass
         return found
 
     def loop(self):
         subprocess.run(["adb", "start-server"], capture_output=True)
         while self.running:
             try:
-                for srv_name, ep in self._avahi_scan("_adb-tls-pairing._tcp"):
+                for srv_name, ep in self._scan_services("_adb-tls-pairing._tcp"):
                     if ep not in self.paired and (self.service_name in srv_name or srv_name.startswith("studio-")):
                         self.status_changed.emit(f"Найдено {ep}, сопрягаем...", "#38BDF8")
                         res = subprocess.run(["adb", "pair", ep, self.password], capture_output=True, text=True, timeout=10)
@@ -113,7 +116,7 @@ class AdbWorker(QObject):
 
                 devs = subprocess.check_output(["adb", "devices"], stderr=subprocess.DEVNULL, text=True, timeout=3)
                 if not any(l.strip() and l.split()[-1] == "device" for l in devs.splitlines()[1:]):
-                    for _, ep in self._avahi_scan("_adb-tls-connect._tcp"):
+                    for _, ep in self._scan_services("_adb-tls-connect._tcp"):
                         subprocess.run(["adb", "connect", ep], capture_output=True, text=True, timeout=4)
                     devs = subprocess.check_output(["adb", "devices"], stderr=subprocess.DEVNULL, text=True, timeout=3)
 
@@ -122,7 +125,6 @@ class AdbWorker(QObject):
             except Exception as e:
                 self.status_changed.emit(f"Сбой опроса: {e}", "#EF4444")
             time.sleep(1.0)
-
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -264,6 +266,8 @@ class MainWindow(QMainWindow):
             f"QSlider::handle:horizontal{{background:{accent};width:16px;height:16px;margin:-5px 0;border-radius:8px;}}"
         )
         ic = make_skin_icon(c)
+        self.tray.setIcon(ic)
+        self.tray.show()
         self.setWindowIcon(ic)
         if hasattr(self, "tray"):
             self.tray.setIcon(ic)

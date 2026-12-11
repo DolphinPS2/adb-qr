@@ -2,7 +2,8 @@
 Name=ADB QR Connect
 Comment=Подключение Android по Wi-Fi через QR-код
 Exec=adb-qr
-Icon=${SNAP}/meta/gui/adb-qr.svg
+Icon=${SNAP}/meta/gui/adb-qr.png
 Terminal=false
 Type=Application
 Categories=Development;Utility;
+StartupWMClass=main.py
