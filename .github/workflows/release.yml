@@ -39,6 +39,8 @@ jobs:
 
   build-snap:
     runs-on: ubuntu-24.04
+    env:
+      HAS_SNAP_TOKEN: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS != '' }}
     steps:
       - uses: actions/checkout@v5
       - name: Refresh apt cache
@@ -52,6 +54,14 @@ jobs:
         with:
           name: snap-package
           path: dist/*.snap
+      - name: Publish to Ubuntu Snap Store
+        if: env.HAS_SNAP_TOKEN == 'true'
+        uses: snapcore/action-publish@v1
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: dist/adb-qr_1.0.0_amd64.snap
+          release: stable
 
   test-matrix:
     needs: [build-packages]
