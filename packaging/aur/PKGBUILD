@@ -1,5 +1,5 @@
 pkgname=adb-qr
-pkgver=1.0.3
+pkgver=1.0.0
 pkgrel=1
 pkgdesc="Подключение Android по Wi-Fi через QR-код (ADB)"
 arch=("any")
