@@ -1,0 +1,55 @@
+name: adb-qr
+base: core24
+version: "1.0.0"
+summary: Подключение Android по Wi-Fi через QR-код (ADB)
+description: |
+  Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
+  Поддерживает 12 тем оформления, регулировку яркости против бликов, масштабирование и работу в системном трее.
+icon: snap/gui/adb-qr.svg
+grade: stable
+confinement: strict
+
+apps:
+  adb-qr:
+    command: bin/python3 $SNAP/share/adb-qr/src/main.py
+    plugs:
+      - home
+      - network
+      - network-bind
+      - x11
+      - wayland
+      - desktop
+      - desktop-legacy
+      - unity7
+    environment:
+      LD_LIBRARY_PATH: $SNAP/usr/lib/x86_64-linux-gnu:$SNAP/lib/x86_64-linux-gnu
+      QT_PLUGIN_PATH: $SNAP/lib/python3.12/site-packages/PySide6/Qt/plugins
+      PATH: $SNAP/usr/bin:$SNAP/bin:$PATH
+
+parts:
+  adb-qr:
+    plugin: python
+    source: .
+    python-packages: [PySide6, qrcode, pillow]
+    stage-packages:
+      - adb
+      - libxkbcommon0
+      - libxkbcommon-x11-0
+      - libgl1
+      - libegl1
+      - libdbus-1-3
+      - libfontconfig1
+      - libxcb-cursor0
+      - libxcb-icccm4
+      - libxcb-image0
+      - libxcb-keysyms1
+      - libxcb-randr0
+      - libxcb-render-util0
+      - libxcb-shape0
+      - libxcb-xinerama0
+      - libxcb-xkb1
+    override-build: |
+      craftctl default
+      mkdir -p $CRAFT_PART_INSTALL/share/adb-qr/src $CRAFT_PART_INSTALL/share/adb-qr/icons
+      cp src/main.py $CRAFT_PART_INSTALL/share/adb-qr/src/
+      cp icons/adb-qr.svg $CRAFT_PART_INSTALL/share/adb-qr/icons/
