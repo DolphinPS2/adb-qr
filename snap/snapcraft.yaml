@@ -1,6 +1,6 @@
 name: adb-qr
 base: core24
-version: "1.0.1"
+version: "1.0.2"
 summary: Подключение Android по Wi-Fi через QR-код (ADB)
 description: |
   Графическая утилита на PySide6 для мгновенного сопряжения и подключения Android по Wi-Fi через QR-код.
@@ -8,6 +8,10 @@ description: |
 icon: snap/gui/adb-qr.svg
 grade: stable
 confinement: strict
+
+layout:
+  /usr/lib/x86_64-linux-gnu/android:
+    symlink: $SNAP/usr/lib/x86_64-linux-gnu/android
 
 apps:
   adb-qr:
@@ -40,6 +44,12 @@ parts:
       - python3-dev
     stage-packages:
       - adb
+      - android-libadb
+      - android-libbase
+      - android-libboringssl
+      - android-libcutils
+      - android-libcrypto-utils
+      - android-liblog
       - fontconfig
       - fonts-dejavu-core
       - fonts-liberation
