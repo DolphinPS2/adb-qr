@@ -3,7 +3,10 @@ import os, sys, fcntl, random, secrets, subprocess, threading, time
 from pathlib import Path
 from PySide6.QtCore import Qt, Signal, QObject, QByteArray
 from PySide6.QtGui import QImage, QPixmap, QIcon
-from PySide6.QtSvg import QSvgRenderer
+try:
+    from PySide6.QtSvg import QSvgRenderer
+except ImportError:
+    QSvgRenderer = None
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFrame, QSlider, QSystemTrayIcon, QMenu

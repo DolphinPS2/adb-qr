@@ -82,7 +82,7 @@ jobs:
           elif command -v zypper >/dev/null; then
             zypper install -y xvfb-run python3 python3-pyside6 python3-qrcode python3-Pillow android-tools
           elif command -v pacman >/dev/null; then
-            pacman -Syu --noconfirm xorg-server-xvfb python pyside6 python-qrcode python-pillow android-tools
+            pacman -Syu --noconfirm xorg-server-xvfb python pyside6 qt6-svg avahi python-qrcode python-pillow android-tools
           fi
           mkdir -p /usr/share/adb-qr/src
           cp src/main.py /usr/share/adb-qr/src/
