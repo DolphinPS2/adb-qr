@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="icons/adb-qr.svg" width="128" height="128" alt="ADB QR Connect Logo">
+  <img src="store-assets/icon_512.png" width="128" height="128" alt="ADB QR Connect Logo">
   <h1>ADB QR Connect</h1>
   <p align="center">
     <a href="https://github.com/DolphinPS2/adb-qr/releases/download/v1.0.30/adb-qr-1.0.0-linux.run"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Linux"/></a>
