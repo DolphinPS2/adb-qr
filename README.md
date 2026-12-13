@@ -1,6 +1,10 @@
 <div align="center">
   <img src="icons/adb-qr.svg" width="128" height="128" alt="ADB QR Connect Logo">
   <h1>ADB QR Connect</h1>
+  <p align="center">
+    <a href="https://github.com/DolphinPS2/adb-qr/releases/download/v1.0.30/adb-qr-1.0.0-linux.run"><img src="https://img.shields.io/badge/Download-Linux-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Download Linux"/></a>
+    <a href="https://github.com/DolphinPS2/adb-qr/releases/tag/v1.0.30#user-content-assets-list"><img src="https://img.shields.io/badge/All-Releases-2ea44f?style=for-the-badge&logo=github&logoColor=white" alt="All Releases"/></a>
+  </p>
   <p>Графическая утилита для Linux для мгновенного подключения Android по Wi-Fi через QR-код (без ввода IP-адресов и 6-значных кодов).</p>
 </div>
 
